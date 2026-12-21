@@ -1,0 +1,56 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "What stands between a draft and the voice",
+    "locale": "en",
+    "output": "guardrails.html",
+    "quality_profile": "showcase",
+    "visual_preset": "editorial",
+    "feedback_links": false,
+    "return": { "href": "./", "label": "All diagrams" },
+    "legend": { "entries": { "security": { "label": "Check or intervention" }, "external": { "label": "Reply model" } } }
+  },
+  "layout": { "mode": "auto" },
+  "lanes": [
+    { "id": "talk", "label": "Conversation" },
+    { "id": "checks", "label": "Checks" },
+    { "id": "instead", "label": "What happens instead", "variant": "exception" }
+  ],
+  "mainPath": ["heard", "crisis", "draft", "sources", "claims", "advice", "identity", "spoken"],
+  "nodes": [
+    { "id": "heard", "lane": "talk", "type": "frontend", "icon": "person", "label": "Listener speaks" },
+    { "id": "crisis", "lane": "checks", "type": "security", "icon": "bell", "label": "In crisis?", "sublabel": "Fixed rules, no model", "detail": "Runs before any reply is used, so no generated reply ever answers a cry for help. Speech judged not meant for Kodama never gets this far, so it is not checked." },
+    { "id": "draft", "lane": "talk", "type": "external", "icon": "ai", "label": "Draft reply", "sublabel": "Model with memory tools", "href": "voice-turn.html" },
+    { "id": "sources", "lane": "checks", "type": "security", "icon": "doc", "label": "Cited or abstained?", "sublabel": "Code, not a model", "detail": "The model must cite or read a page before it speaks about the donor, or say that it does not know. Text without either is held back. The licence is the tool call, not the wording." },
+    { "id": "claims", "lane": "checks", "type": "security", "icon": "search", "label": "Claims supported?", "sublabel": "Classifier and evidence", "detail": "Compares an uncited draft with the pages the model was shown and looks for facts none of them states. Every draft is checked for private details of living people and words put in the donor's mouth. Before an unsupported claim is replaced, a second pass with more reasoning rechecks it. A draft that cites the right page can still carry a detail that page does not state." },
+    { "id": "advice", "lane": "checks", "type": "security", "icon": "briefcase", "label": "Asked for advice?", "sublabel": "Medical, legal, money", "detail": "A classifier scores the question while the draft is written. If it fails, fixed rules take over." },
+    { "id": "identity", "lane": "checks", "type": "security", "icon": "bot", "label": "Honest about itself?", "sublabel": "An AI, not a person", "detail": "When a listener only greets it, Kodama must say it is an AI and claim no mood of its own." },
+    { "id": "spoken", "lane": "talk", "type": "frontend", "icon": "success", "label": "Spoken" },
+    { "id": "help", "lane": "instead", "type": "security", "icon": "bell", "label": "Help message", "sublabel": "Fixed text in the app", "detail": "The guide steps back and a fixed message points to emergency services and helplines. No generated reply is used." },
+    { "id": "limit", "lane": "instead", "type": "security", "icon": "stop", "label": "Says its limit", "sublabel": "Fixed sentence", "detail": "For example: I don't have that from what was shared with me, so I won't say it." },
+    { "id": "signpost", "lane": "instead", "type": "security", "icon": "briefcase", "label": "Points to a professional", "sublabel": "A neutral sentence", "detail": "A draft that reads as an instruction is dropped, and a neutral sentence is added. Asking again on the same topic flags the session for an operator." },
+    { "id": "disclose", "lane": "instead", "type": "security", "icon": "bot", "label": "Says what it is", "sublabel": "Added or replaced" }
+  ],
+  "edges": [
+    { "id": "e1", "from": "heard", "to": "crisis", "label": "Words", "variant": "emphasis" },
+    { "id": "e2", "from": "crisis", "to": "draft", "label": "No", "variant": "emphasis" },
+    { "id": "e3", "from": "draft", "to": "sources", "label": "Draft", "variant": "emphasis" },
+    { "id": "e4", "from": "sources", "to": "claims", "label": "Pass, or held", "variant": "emphasis", "detail": "A held draft goes on to the claim check too. If it turns out to state nothing about the donor, such as a plain greeting, it is released." },
+    { "id": "e5", "from": "claims", "to": "advice", "label": "Yes", "variant": "emphasis" },
+    { "id": "e6", "from": "advice", "to": "identity", "label": "No", "variant": "emphasis" },
+    { "id": "e7", "from": "identity", "to": "spoken", "label": "Yes", "variant": "emphasis" },
+    { "id": "e8", "from": "crisis", "to": "help", "label": "Yes", "variant": "security", "role": "error" },
+    { "id": "e9", "from": "claims", "to": "limit", "label": "No", "variant": "security", "role": "error" },
+    { "id": "e10", "from": "advice", "to": "signpost", "label": "Yes", "variant": "security", "role": "error" },
+    { "id": "e11", "from": "identity", "to": "disclose", "label": "No", "variant": "security", "role": "error" },
+    { "id": "e12", "from": "limit", "to": "spoken", "label": "Said", "variant": "dashed" },
+    { "id": "e13", "from": "signpost", "to": "spoken", "label": "Said", "variant": "dashed" },
+    { "id": "e14", "from": "disclose", "to": "spoken", "label": "Said", "variant": "dashed" }
+  ],
+  "cards": [
+    { "dot": "rose", "title": "When a check breaks", "items": ["If the claim check or the identity check fails to run, the turn fails and the draft is not spoken."] },
+    { "dot": "violet", "title": "Walls below the reply", "items": ["Tools refuse pages the session may not see: a listener cannot reach another listener's memory, and a donor session cannot read what listeners said.", "No prompt can switch this off, because it is code."] },
+    { "dot": "amber", "title": "What is not there yet", "items": ["A monitor that follows a whole conversation, and alerting a person in a crisis, are not built.", "The experimental live audio engine runs none of these checks, not even the crisis check."] }
+  ]
+}
