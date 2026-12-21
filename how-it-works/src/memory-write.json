@@ -1,0 +1,51 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "From a conversation to memory",
+    "locale": "en",
+    "output": "memory-write.html",
+    "quality_profile": "showcase",
+    "visual_preset": "editorial",
+    "feedback_links": false,
+    "return": { "href": "./", "label": "All diagrams" },
+    "legend": { "entries": { "security": { "label": "Guard or refusal" }, "messagebus": { "label": "Queue" } } }
+  },
+  "layout": { "mode": "auto" },
+  "lanes": [
+    { "id": "session", "label": "Conversation" },
+    { "id": "memorizer", "label": "Memorizer" },
+    { "id": "memorome", "label": "Memorome" },
+    { "id": "stops", "label": "Refused or retried", "variant": "exception" }
+  ],
+  "mainPath": ["ended", "claim", "transcript", "compile", "guard", "page", "embed"],
+  "nodes": [
+    { "id": "ended", "lane": "session", "type": "messagebus", "icon": "clock", "label": "Session ends", "sublabel": "Job is queued", "detail": "The end of a spoken session queues a job. A scanner also looks every minute for sessions that went quiet and were missed, for example after a restart." },
+    { "id": "claim", "lane": "memorizer", "type": "backend", "icon": "lock", "label": "Claim it once", "sublabel": "Queue or scanner", "detail": "Both paths claim the session in the database first, so it is compiled once whichever gets there first." },
+    { "id": "transcript", "lane": "memorome", "type": "database", "icon": "doc", "label": "Saved words", "sublabel": "Raw transcript", "detail": "Compiled pages cite these transcripts as their sources." },
+    { "id": "compile", "lane": "memorizer", "type": "external", "icon": "brain", "label": "Compile", "sublabel": "Model with page tools", "detail": "An agent reads the transcript, searches and reads what is already known, then writes people, events, themes and gaps. The presence's own schema is its instruction." },
+    { "id": "guard", "lane": "memorizer", "type": "security", "icon": "filter", "label": "Write guard", "sublabel": "Rules, no model", "detail": "Refuses empty bodies, broken front matter, unknown link kinds, links to missing pages, rewrites that drop history, and a changed claim without a revision entry." },
+    { "id": "page", "lane": "memorome", "type": "database", "icon": "doc", "label": "Page written", "sublabel": "Links, cues, revisions", "detail": "A Markdown page with typed links to other pages, the donor's own cues, sources and a short history of what changed and why." },
+    { "id": "embed", "lane": "memorome", "type": "database", "icon": "search", "label": "Page index", "sublabel": "Words and vectors", "detail": "The page is indexed as text at once and embedded in chunks by a background job.", "href": "memory-read.html" },
+    { "id": "gap", "lane": "memorome", "type": "database", "icon": "bookmark", "label": "Gap recorded", "sublabel": "Not known, or in conflict", "detail": "A gap is a page too. It records what the donor put off, never knew, or said in two ways that cannot both be true. The interviewer can bring it up later." },
+    { "id": "refused", "lane": "stops", "type": "security", "icon": "stop", "label": "Write refused", "sublabel": "Reason goes to the model" },
+    { "id": "released", "lane": "stops", "type": "security", "icon": "sync", "label": "Claim released", "sublabel": "Scanner tries again", "detail": "A pass that failed, or a donor session that produced no page, is released for another try. After three passes with no page or lost writes, it waits for a restart." }
+  ],
+  "edges": [
+    { "id": "e1", "from": "ended", "to": "claim", "label": "Job", "variant": "emphasis" },
+    { "id": "e2", "from": "claim", "to": "transcript", "label": "Save turns", "variant": "emphasis" },
+    { "id": "e3", "from": "transcript", "to": "compile", "label": "Read", "variant": "emphasis" },
+    { "id": "e4", "from": "compile", "to": "guard", "label": "Write page", "variant": "emphasis" },
+    { "id": "e5", "from": "guard", "to": "page", "label": "Sound", "variant": "emphasis" },
+    { "id": "e6", "from": "page", "to": "embed", "label": "Index", "variant": "emphasis" },
+    { "id": "e7", "from": "guard", "to": "gap", "label": "It is a gap" },
+    { "id": "e8", "from": "guard", "to": "refused", "label": "Would do damage", "variant": "security", "role": "error" },
+    { "id": "e9", "from": "refused", "to": "compile", "label": "Try again", "variant": "dashed" },
+    { "id": "e10", "from": "compile", "to": "released", "label": "Failed, or no page", "variant": "security", "role": "error" },
+    { "id": "e11", "from": "released", "to": "claim", "label": "Next scan", "variant": "dashed" }
+  ],
+  "cards": [
+    { "dot": "violet", "title": "Two memories, kept apart", "items": ["What a donor says goes into the donor's memorome.", "What a listener says is compiled only into that listener's own folder. It never becomes a fact about the donor, and no other listener can reach it."] },
+    { "dot": "amber", "title": "Contradictions wait for the donor", "items": ["At most every six hours, a separate pass compares recently changed pages. When two claims cannot both be true it records a gap, and never picks a side."] }
+  ]
+}

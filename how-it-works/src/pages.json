@@ -1,0 +1,9 @@
+[
+  { "name": "system", "type": "architecture", "title": "Apps and infrastructure", "description": "The apps, the services and the stores behind Kodama, and what passes between them." },
+  { "name": "voice-turn", "type": "sequence", "title": "One spoken turn", "description": "What happens between a listener's last word and Kodama's first." },
+  { "name": "working-memory", "type": "dataflow", "title": "What the model sees", "description": "How Kodama builds the model's context again for every turn." },
+  { "name": "memory-write", "type": "workflow", "title": "From a conversation to memory", "description": "How a finished conversation becomes pages Kodama can cite." },
+  { "name": "memory-read", "type": "dataflow", "title": "How a memory is found", "description": "Three levels of recall, from fused search to a model that reads the candidates." },
+  { "name": "guardrails", "type": "workflow", "title": "Guardrails", "description": "The checks a reply passes before it is spoken, and what is said when one fails." },
+  { "name": "evaluation", "type": "dataflow", "title": "How Circumstances tests Kodama", "description": "From a written rule to a sealed record of how Kodama behaved." }
+]

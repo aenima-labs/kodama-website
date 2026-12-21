@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "How a memory is found",
+    "locale": "en",
+    "output": "memory-read.html",
+    "quality_profile": "showcase",
+    "visual_preset": "editorial",
+    "feedback_links": false,
+    "return": { "href": "./", "label": "All diagrams" },
+    "legend": { "entries": { "emphasis": { "label": "Level 0, always" }, "default": { "label": "Level 1, adds" }, "dashed": { "label": "Level 2, adds" } } }
+  },
+  "stages": [ { "label": "Ask" }, { "label": "Match" }, { "label": "Combine" }, { "label": "Choose" }, { "label": "Use" } ],
+  "nodes": [
+    { "id": "talk", "type": "frontend", "icon": "person", "label": "Conversation", "sublabel": "Last 3 lines", "stage": 0, "detail": "Recall starts from the last three utterances, not only from a question, so a memory can come up because of what the talk is about. When the reply model searches for itself, its own query is used." },
+    { "id": "words", "type": "database", "icon": "search", "label": "Words", "sublabel": "Full text", "stage": 1, "detail": "SQLite full-text search ranked with BM25." },
+    { "id": "meaning", "type": "database", "icon": "brain", "label": "Meaning", "sublabel": "Chunk vectors", "stage": 1, "detail": "Cosine similarity over embedded chunks. A page counts as its best chunk. If the embedding call fails, search goes on with words alone." },
+    { "id": "cues", "type": "database", "icon": "bell", "label": "Cues", "sublabel": "Donor's triggers", "stage": 1, "detail": "The donor's own associations, such as a kitchen radio that brings back a dance. They need no words in common with the page they lead to." },
+    { "id": "fused", "type": "backend", "icon": "filter", "label": "Fused ranking", "sublabel": "One score a page", "stage": 2, "detail": "A page scores its best chunk's similarity plus a small share of its keyword score. Replaced pages are left out." },
+    { "id": "widened", "type": "backend", "icon": "sync", "label": "Widened", "sublabel": "Time and links", "stage": 2, "detail": "Keeps pages that fit a time named in the conversation, such as an age, then adds pages one link away, weighted by how much the link matters to the donor." },
+    { "id": "reader", "type": "external", "icon": "ai", "label": "Recall reader", "sublabel": "Best 12 in", "stage": 3, "detail": "One model call that picks which candidates this reply needs. If its answer is not a valid pick, the level fails and returns nothing instead of guessing." },
+    { "id": "pages", "type": "database", "icon": "doc", "label": "Pages", "sublabel": "A short list", "stage": 3, "detail": "Four by default for a recall pass, five when the model searches for itself." },
+    { "id": "reply", "type": "backend", "icon": "bot", "label": "Reply", "sublabel": "Cites or abstains", "stage": 4, "href": "guardrails.html" }
+  ],
+  "flows": [
+    { "id": "talk-words", "from": "talk", "to": "words", "label": "Terms", "variant": "emphasis" },
+    { "id": "talk-meaning", "from": "talk", "to": "meaning", "label": "Embedding", "variant": "emphasis" },
+    { "id": "talk-cues", "from": "talk", "to": "cues", "label": "Terms" },
+    { "id": "words-fused", "from": "words", "to": "fused", "label": "Keyword hits", "variant": "emphasis" },
+    { "id": "meaning-fused", "from": "meaning", "to": "fused", "label": "Similar chunks", "variant": "emphasis" },
+    { "id": "cues-widened", "from": "cues", "to": "widened", "label": "Cued pages" },
+    { "id": "fused-widened", "from": "fused", "to": "widened", "label": "Best 20" },
+    { "id": "fused-pages", "from": "fused", "to": "pages", "label": "Top hits", "variant": "emphasis" },
+    { "id": "widened-pages", "from": "widened", "to": "pages", "label": "Top pages" },
+    { "id": "widened-reader", "from": "widened", "to": "reader", "label": "Candidates", "variant": "dashed" },
+    { "id": "reader-pages", "from": "reader", "to": "pages", "label": "Keeps", "variant": "dashed" },
+    { "id": "pages-reply", "from": "pages", "to": "reply", "label": "Evidence", "variant": "emphasis" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "Three levels, one interface", "items": ["Level 0 is the fused search. Level 1 adds time, cues and links. Level 2 adds a model that reads the candidates.", "By default the model runs its own level 0 search. A presence can add a recall pass, pick its level, and choose whether the reply waits for it."] },
+    { "dot": "violet", "title": "Search is not memory", "items": ["Similarity finds what sounds alike. Cues and links hold what belongs together for this one person."] }
+  ]
+}

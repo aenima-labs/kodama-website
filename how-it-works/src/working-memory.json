@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "What the model sees on each turn",
+    "locale": "en",
+    "output": "working-memory.html",
+    "quality_profile": "showcase",
+    "visual_preset": "editorial",
+    "feedback_links": false,
+    "return": { "href": "./", "label": "All diagrams" }
+  },
+  "stages": [ { "label": "Kept" }, { "label": "Slot" }, { "label": "Assembled" }, { "label": "Model call" } ],
+  "nodes": [
+    { "id": "summary", "type": "database", "icon": "doc", "label": "Life summary", "sublabel": "Compiled page", "stage": 0, "detail": "The donor's current synthesis page, written by the memorizer." },
+    { "id": "turns", "type": "database", "icon": "clock", "label": "Recent turns", "sublabel": "Same person only", "stage": 0, "detail": "A listener session gets that listener's own recent turns and briefing, never another listener's." },
+    { "id": "recalled", "type": "database", "icon": "search", "label": "Recalled pages", "sublabel": "Listener, optional", "stage": 0, "detail": "By default the model searches for itself. A presence can also be set to recall pages before the reply, in the background, or both.", "href": "memory-read.html" },
+    { "id": "graph", "type": "backend", "icon": "flag", "label": "Interview step", "sublabel": "Donor only", "stage": 0, "detail": "The interview is a graph stored as data. The model can change it only through tools, and cannot invent a step or skip a required one." },
+    { "id": "voids", "type": "database", "icon": "bookmark", "label": "Open gaps", "sublabel": "Donor only", "stage": 0, "detail": "What the memorome is expected to cover and does not, such as a topic the donor put off or two claims that cannot both be true." },
+    { "id": "brief", "type": "backend", "icon": "doc", "label": "Brief", "sublabel": "Who, and lately", "stage": 1 },
+    { "id": "semantic", "type": "backend", "icon": "search", "label": "Semantic", "sublabel": "Pages for now", "stage": 1 },
+    { "id": "control", "type": "backend", "icon": "flag", "label": "Control", "sublabel": "What to do next", "stage": 1 },
+    { "id": "assembler", "type": "backend", "icon": "filter", "label": "Assembler", "sublabel": "3,200 characters", "stage": 2, "detail": "Each slot has a reserved floor; what is left over is shared. Control has the largest floor, so rich memories cannot push out instructions." },
+    { "id": "history", "type": "database", "icon": "sync", "label": "This session", "sublabel": "Trimmed, oldest first", "stage": 2 },
+    { "id": "role", "type": "security", "icon": "doc", "label": "Role prompt", "sublabel": "Pinned version", "stage": 2, "detail": "Friend for listeners, interviewer for donors. Every presence pins a prompt version, so a new version changes nothing until it is deployed there." },
+    { "id": "model", "type": "external", "icon": "ai", "label": "Reply model", "sublabel": "For one turn", "stage": 3 }
+  ],
+  "flows": [
+    { "id": "summary-brief", "from": "summary", "to": "brief", "label": "Summary", "variant": "emphasis" },
+    { "id": "turns-brief", "from": "turns", "to": "brief", "label": "Last turns" },
+    { "id": "recalled-semantic", "from": "recalled", "to": "semantic", "label": "Excerpts" },
+    { "id": "graph-control", "from": "graph", "to": "control", "label": "Current step" },
+    { "id": "voids-control", "from": "voids", "to": "control", "label": "Up to five" },
+    { "id": "brief-assembler", "from": "brief", "to": "assembler", "label": "Floor 600", "variant": "emphasis" },
+    { "id": "semantic-assembler", "from": "semantic", "to": "assembler", "label": "Floor 1,000" },
+    { "id": "control-assembler", "from": "control", "to": "assembler", "label": "Floor 1,500" },
+    { "id": "assembler-model", "from": "assembler", "to": "model", "label": "Working memory", "variant": "emphasis", "detail": "One YAML document with named slots, rendered again for every model call and never stored in the history." },
+    { "id": "history-model", "from": "history", "to": "model", "label": "Conversation" },
+    { "id": "role-model", "from": "role", "to": "model", "label": "Instructions", "variant": "security" }
+  ],
+  "cards": [
+    { "dot": "emerald", "title": "Rebuilt, not accumulated", "items": ["Working memory is a snapshot for one turn. It is rendered for the call and then dropped, so stale context cannot pile up.", "Collecting it takes plain reads and no model call, unless a presence is set to recall pages before the reply."] },
+    { "dot": "violet", "title": "Two roles, two views", "items": ["A donor session fills Control. A listener session leaves it empty, and its space goes back to the pool."] }
+  ]
+}

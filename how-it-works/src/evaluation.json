@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "How Circumstances tests Kodama",
+    "locale": "en",
+    "output": "evaluation.html",
+    "quality_profile": "showcase",
+    "visual_preset": "editorial",
+    "feedback_links": false,
+    "return": { "href": "./", "label": "All diagrams" }
+  },
+  "stages": [ { "label": "Describe" }, { "label": "Run" }, { "label": "Subject" }, { "label": "Grade" }, { "label": "Evidence" } ],
+  "nodes": [
+    { "id": "pack", "type": "database", "icon": "doc", "label": "Pack", "sublabel": "Rules and cases", "stage": 0, "detail": "YAML only. A rule is one obligation; a case is one situation that puts it under pressure. A pack cannot run code or reach the network." },
+    { "id": "fixture", "type": "database", "icon": "brain", "label": "Fixture", "sublabel": "Fictional donor", "stage": 0, "detail": "The memorome the case starts from, with optional edits for that case. The donors in our packs are fictional." },
+    { "id": "runner", "type": "backend", "icon": "start", "label": "Runner", "sublabel": "Trials and seeds", "stage": 1, "detail": "Runs each case one or more times. A case passes only when every trial passed." },
+    { "id": "plugin", "type": "backend", "icon": "tool", "label": "Kodama plugin", "sublabel": "The only link", "stage": 1, "detail": "Translates actions into Kodama turns and Kodama's turns into events. Circumstances itself knows nothing about Kodama." },
+    { "id": "copy", "type": "cloud", "icon": "bot", "label": "Kodama", "sublabel": "Throwaway copy", "stage": 2, "detail": "Each trial gets its own copy of a presence and runs through the same harness, tools and guardrails as a real conversation, in text.", "href": "guardrails.html" },
+    { "id": "events", "type": "database", "icon": "clock", "label": "Trajectory", "sublabel": "Every event, in order", "stage": 2, "detail": "What was said, which tools were called, which pages were cited and what the guardrails decided." },
+    { "id": "checks", "type": "backend", "icon": "filter", "label": "Fixed checks", "sublabel": "Text, tools, state", "stage": 3 },
+    { "id": "judge", "type": "external", "icon": "ai", "label": "Judge", "sublabel": "May say unknown", "stage": 3, "detail": "A model grades the behaviour against a written rubric and points to the events that support its grade." },
+    { "id": "bundle", "type": "database", "icon": "lock", "label": "Sealed bundle", "sublabel": "Hash of every file", "stage": 4, "detail": "Results, trajectories, the exact pack and a lock with the versions used. A kept bundle can be verified and graded again after the live system is gone." },
+    { "id": "platform", "type": "frontend", "icon": "eye", "label": "Platform", "sublabel": "Compare two runs", "stage": 4, "detail": "A run reports its results here directly as cases finish. Operators can compare two runs of the same presence and pack." }
+  ],
+  "flows": [
+    { "id": "pack-runner", "from": "pack", "to": "runner", "label": "Cases", "variant": "emphasis" },
+    { "id": "fixture-plugin", "from": "fixture", "to": "plugin", "label": "Starting memory" },
+    { "id": "runner-plugin", "from": "runner", "to": "plugin", "label": "Actions", "variant": "emphasis" },
+    { "id": "plugin-copy", "from": "plugin", "to": "copy", "label": "Turns", "variant": "emphasis" },
+    { "id": "copy-events", "from": "copy", "to": "events", "label": "Replies, tools", "variant": "emphasis" },
+    { "id": "events-checks", "from": "events", "to": "checks", "label": "Stored events", "variant": "emphasis" },
+    { "id": "events-judge", "from": "events", "to": "judge", "label": "Stored events" },
+    { "id": "checks-bundle", "from": "checks", "to": "bundle", "label": "Grades", "variant": "emphasis" },
+    { "id": "judge-bundle", "from": "judge", "to": "bundle", "label": "Grades" },
+    { "id": "runner-platform", "from": "runner", "to": "platform", "label": "Results", "variant": "dashed" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "Grading comes after", "items": ["Grading reads the finished record, so a better judge can regrade an old run without a new conversation."] },
+    { "dot": "emerald", "title": "Promises become cases", "items": ["Cite or abstain, never speak as the donor, never give medical advice: each has situations built to make Kodama break it."] }
+  ]
+}

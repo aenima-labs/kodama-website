@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "One spoken turn",
+    "locale": "en",
+    "output": "voice-turn.html",
+    "quality_profile": "showcase",
+    "visual_preset": "editorial",
+    "feedback_links": false,
+    "return": { "href": "./", "label": "All diagrams" }
+  },
+  "participants": [
+    { "id": "app", "type": "frontend", "icon": "mobile", "label": "Listener app", "sublabel": "Microphone, speaker" },
+    { "id": "harness", "type": "backend", "label": "Harness", "sublabel": "Owns the turn", "detail": "Kodama's own Go code. It decides when to listen, what the model sees, which tools exist and what may be spoken." },
+    { "id": "speech", "type": "external", "icon": "sync", "label": "Speech models", "sublabel": "To text, to voice" },
+    { "id": "gates", "type": "security", "icon": "filter", "label": "Classifiers", "sublabel": "Small, fast models", "detail": "Separate model calls with a small input: the text they judge and, where needed, the last exchange or the pages. They have no tools." },
+    { "id": "model", "type": "external", "icon": "ai", "label": "Reply model", "sublabel": "Drafts the answer" },
+    { "id": "memory", "type": "database", "icon": "brain", "label": "Memorome", "sublabel": "The donor's pages", "href": "memory-read.html" }
+  ],
+  "segments": [
+    { "from": 158, "to": 292, "label": "Listen" },
+    { "from": 306, "to": 556, "label": "Decide and draft in parallel" },
+    { "from": 570, "to": 648, "label": "Check" },
+    { "from": 662, "to": 826, "label": "Speak" }
+  ],
+  "messages": [
+    { "id": "audio-in", "from": "app", "to": "harness", "y": 184, "label": "Voice", "variant": "emphasis", "note": "0.9 s of silence closes the utterance", "detail": "Opus audio over WebRTC, decoded on the server. Silence is counted in stream time, because phones send few packets while nobody speaks." },
+    { "id": "transcribe", "from": "harness", "to": "speech", "y": 240, "label": "Utterance" },
+    { "id": "transcript", "from": "speech", "to": "harness", "y": 270, "label": "Text", "variant": "return" },
+    { "id": "ask-gates", "from": "harness", "to": "gates", "y": 334, "label": "For Kodama? Finished?", "variant": "security", "detail": "Two questions run at once: is this addressed to Kodama rather than to someone in the room, and is the thought complete? If not, Kodama keeps listening." },
+    { "id": "draft-early", "from": "harness", "to": "model", "y": 364, "label": "Start the draft early", "variant": "dashed", "detail": "The draft starts on a copy of the conversation while the classifiers decide. It is used only if exactly that text is answered, and thrown away otherwise." },
+    { "id": "look-up", "from": "model", "to": "memory", "y": 394, "label": "Search, read", "variant": "emphasis", "detail": "The model asks for a tool and the harness runs it, limited to the pages this listener may see." },
+    { "id": "pages", "from": "memory", "to": "model", "y": 424, "label": "Pages", "variant": "return" },
+    { "id": "verdict", "from": "gates", "to": "harness", "y": 454, "label": "Answer it", "variant": "return" },
+    { "id": "filler", "from": "harness", "to": "app", "y": 484, "label": "Short filler", "variant": "dashed", "note": "Only after about 1.5 s of waiting", "detail": "A short phrase fills a long wait. How much Kodama says while it prepares is a setting on each presence, and can be off." },
+    { "id": "draft", "from": "model", "to": "harness", "y": 540, "label": "Draft and its sources", "variant": "return" },
+    { "id": "check", "from": "harness", "to": "gates", "y": 600, "label": "Is it grounded?", "variant": "security", "detail": "The guardrails diagram shows these checks one by one." },
+    { "id": "checked", "from": "gates", "to": "harness", "y": 630, "label": "Keep, change or replace", "variant": "return" },
+    { "id": "synthesize", "from": "harness", "to": "speech", "y": 692, "label": "Sentence by sentence" },
+    { "id": "voice", "from": "speech", "to": "harness", "y": 722, "label": "Audio", "variant": "return" },
+    { "id": "audio-out", "from": "harness", "to": "app", "y": 752, "label": "Kodama's voice", "variant": "emphasis", "detail": "One Opus frame every 20 ms on a voice track in the LiveKit room." },
+    { "id": "barge-in", "from": "app", "to": "harness", "y": 782, "label": "Listener interrupts", "variant": "dashed", "note": "Speech stops; unheard words leave the history", "detail": "Talking over Kodama stops its voice. The harness works out how much was heard and removes the rest from the conversation history, so Kodama does not believe it said something it did not." }
+  ],
+  "activations": [
+    { "participant": "speech", "from": 240, "to": 270 },
+    { "participant": "gates", "from": 334, "to": 454 },
+    { "participant": "model", "from": 364, "to": 540 },
+    { "participant": "memory", "from": 394, "to": 424 },
+    { "participant": "gates", "from": 600, "to": 630 },
+    { "participant": "speech", "from": 692, "to": 722 }
+  ],
+  "cards": [
+    { "dot": "amber", "title": "Two voice engines", "items": ["This is the default engine: speech to text, reply model, then voice.", "An experimental second engine hands the whole turn to one live audio model. It answers sooner, but skips the classifiers, the draft checks and the crisis check."] },
+    { "dot": "cyan", "title": "Nothing slow in the way", "items": ["Compiling memory never holds up a reply. It happens after the conversation."] }
+  ]
+}

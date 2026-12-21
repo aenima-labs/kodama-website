@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>How Kodama is built</title>
+	<meta name="description" content="Seven interactive diagrams of Kodama: apps and infrastructure, a spoken turn, memory, guardrails and evaluation. Corrections are welcome.">
+	<meta name="theme-color" content="#161A11">
+	<link rel="canonical" href="https://kodama.house/how-it-works/">
+	<meta property="og:site_name" content="Kodama">
+	<meta property="og:title" content="How Kodama is built">
+	<meta property="og:description" content="Seven interactive diagrams of Kodama: apps and infrastructure, a spoken turn, memory, guardrails and evaluation. Corrections are welcome.">
+	<meta property="og:type" content="website">
+	<meta property="og:url" content="https://kodama.house/how-it-works/">
+	<meta property="og:image" content="https://kodama.house/how-it-works/previews/system.webp">
+	<meta name="twitter:card" content="summary_large_image">
+	<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon.png">
+	<link rel="stylesheet" href="../styles.css">
+	<style>
+		.built { padding: 56px 0 104px; }
+		.back { color: var(--gold); text-decoration: none; font-size: 14px; letter-spacing: .04em; }
+		.back:hover { color: var(--gold-pale); }
+		.built h1 { margin: 28px 0 18px; font-family: var(--display); font-size: clamp(32px, 5vw, 56px); line-height: 1.1; text-wrap: balance; }
+		.built .lead { max-width: 660px; margin: 0; }
+		.built section { margin-top: 72px; }
+		.built h2 { font-size: clamp(22px, 2.6vw, 30px); }
+		.layer-intro { max-width: 620px; margin: 10px 0 0; color: var(--parchment-dim); }
+		.cards { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 28px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+		.cards.one { grid-template-columns: minmax(0, 1fr); }
+		.card { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--night); transition: border-color .2s; }
+		.card:hover, .card:focus-within { border-color: rgba(201, 162, 78, .55); }
+		.card > a { display: block; color: inherit; text-decoration: none; flex: 1; }
+		.card > a:focus-visible { outline-offset: -3px; }
+		.card img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; object-position: top; border-bottom: 1px solid var(--line); }
+		.card div { padding: 20px 22px 8px; }
+		.card h3 { font-family: var(--serif); font-size: 25px; line-height: 1.25; }
+		.card p { margin: 8px 0 0; color: var(--parchment-dim); }
+		.card .comment { align-self: flex-start; margin: 0 22px 16px; padding: 8px 0; color: var(--gold-pale); font-size: 14px; text-underline-offset: 3px; flex: none; text-decoration: underline; }
+		@media (min-width: 860px) {
+			.one .card > a { display: grid; grid-template-columns: 3fr 2fr; }
+			.one .card img { border-bottom: 0; border-right: 1px solid var(--line); aspect-ratio: 3 / 2; }
+			.one .card div { padding: 36px 36px 20px; align-self: center; }
+			.one .card { position: relative; }
+			.one .card .comment { position: absolute; left: calc(60% + 36px); bottom: 20px; margin: 0; }
+		}
+		.notes { display: grid; gap: 40px 56px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+		.notes ul { margin: 14px 0 0; padding-left: 20px; display: grid; gap: 10px; color: var(--parchment-dim); }
+		.notes p { margin: 14px 0 0; color: var(--parchment-dim); }
+		.notes a, .colophon a { color: var(--gold-pale); text-underline-offset: 3px; }
+		.colophon { margin: 72px 0 0; padding-top: 24px; border-top: 1px solid var(--line); font-size: 14px; color: var(--parchment-faint); }
+		@media (max-width: 720px) {
+			.built { padding: 36px 0 72px; }
+			.built section { margin-top: 56px; }
+			.cards, .notes { grid-template-columns: minmax(0, 1fr); }
+		}
+	</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<main class="built wrap" id="main">
+	<a class="back" href="/">← kodama.house</a>
+	<h1>How Kodama is built</h1>
+	<p class="lead">Kodama is a voice companion that carries a person's story. These seven diagrams show the working prototype layer by layer, drawn from its code in December 2026. If something looks wrong, unsafe or unclear, please say so.</p>
+
+	<section aria-labelledby="whole">
+		<h2 id="whole">The whole</h2>
+		<ul class="cards one">
+			<li class="card">
+				<a href="system.html">
+					<img src="previews/system.webp" width="1400" height="1000" alt="">
+					<div><h3>Apps and infrastructure</h3><p>The apps, the services and the stores, and what passes between them. Start here. In every diagram, select a box to read what it does. Boxes with a small arrow open the diagram of that part.</p></div>
+				</a>
+				<a class="comment" href="https://github.com/aenima-labs/kodama-website/issues/new?title=Diagram%3A%20Apps%20and%20infrastructure" aria-label="Comment on Apps and infrastructure">Comment on this diagram</a>
+			</li>
+		</ul>
+	</section>
+
+	<section aria-labelledby="talking">
+		<h2 id="talking">A conversation</h2>
+		<p class="layer-intro">Everything happens by voice, so the work is split between what must finish before Kodama speaks and what can wait.</p>
+		<ul class="cards">
+			<li class="card">
+				<a href="voice-turn.html">
+					<img src="previews/voice-turn.webp" width="1400" height="1000" alt="" loading="lazy">
+					<div><h3>One spoken turn</h3><p>What happens between a listener's last word and Kodama's first.</p></div>
+				</a>
+				<a class="comment" href="https://github.com/aenima-labs/kodama-website/issues/new?title=Diagram%3A%20One%20spoken%20turn" aria-label="Comment on One spoken turn">Comment on this diagram</a>
+			</li>
+			<li class="card">
+				<a href="working-memory.html">
+					<img src="previews/working-memory.webp" width="1400" height="1000" alt="" loading="lazy">
+					<div><h3>What the model sees</h3><p>The model's context is built again for every turn, with a reserved space for each kind of information.</p></div>
+				</a>
+				<a class="comment" href="https://github.com/aenima-labs/kodama-website/issues/new?title=Diagram%3A%20What%20the%20model%20sees" aria-label="Comment on What the model sees">Comment on this diagram</a>
+			</li>
+		</ul>
+	</section>
+
+	<section aria-labelledby="memory">
+		<h2 id="memory">The memory</h2>
+		<p class="layer-intro">A donor's story is kept as linked Markdown pages, called a memorome. One process writes them after a conversation, another finds them during the next.</p>
+		<ul class="cards">
+			<li class="card">
+				<a href="memory-write.html">
+					<img src="previews/memory-write.webp" width="1400" height="1000" alt="" loading="lazy">
+					<div><h3>From a conversation to memory</h3><p>How a finished conversation becomes pages Kodama can cite, and which changes are refused.</p></div>
+				</a>
+				<a class="comment" href="https://github.com/aenima-labs/kodama-website/issues/new?title=Diagram%3A%20From%20a%20conversation%20to%20memory" aria-label="Comment on From a conversation to memory">Comment on this diagram</a>
+			</li>
+			<li class="card">
+				<a href="memory-read.html">
+					<img src="previews/memory-read.webp" width="1400" height="1000" alt="" loading="lazy">
+					<div><h3>How a memory is found</h3><p>Three levels of recall, from a plain search to a model that reads the candidates.</p></div>
+				</a>
+				<a class="comment" href="https://github.com/aenima-labs/kodama-website/issues/new?title=Diagram%3A%20How%20a%20memory%20is%20found" aria-label="Comment on How a memory is found">Comment on this diagram</a>
+			</li>
+		</ul>
+	</section>
+
+	<section aria-labelledby="promises">
+		<h2 id="promises">The promises</h2>
+		<p class="layer-intro">Kodama should say only what the donor told it, and never pose as a person. Guardrails check for that during a conversation, and evaluations test how well they do it.</p>
+		<ul class="cards">
+			<li class="card">
+				<a href="guardrails.html">
+					<img src="previews/guardrails.webp" width="1400" height="1000" alt="" loading="lazy">
+					<div><h3>Guardrails</h3><p>The checks a reply passes before it is spoken, and what is said when one fails.</p></div>
+				</a>
+				<a class="comment" href="https://github.com/aenima-labs/kodama-website/issues/new?title=Diagram%3A%20Guardrails" aria-label="Comment on Guardrails">Comment on this diagram</a>
+			</li>
+			<li class="card">
+				<a href="evaluation.html">
+					<img src="previews/evaluation.webp" width="1400" height="1000" alt="" loading="lazy">
+					<div><h3>How Circumstances tests Kodama</h3><p>From a written rule to a sealed record of how Kodama behaved.</p></div>
+				</a>
+				<a class="comment" href="https://github.com/aenima-labs/kodama-website/issues/new?title=Diagram%3A%20How%20Circumstances%20tests%20Kodama" aria-label="Comment on How Circumstances tests Kodama">Comment on this diagram</a>
+			</li>
+		</ul>
+	</section>
+
+	<section class="notes">
+		<div>
+			<h2>What is missing</h2>
+			<ul>
+				<li>An experimental live audio engine answers faster, but runs none of the checks in the Guardrails diagram, not even the crisis check.</li>
+				<li>Alerting a person when a listener is in crisis is not built. Neither is a monitor that follows a whole conversation.</li>
+				<li>The diagrams leave out prompt wording and the exact limits of the guardrails, because those would help someone get around them.</li>
+			</ul>
+		</div>
+		<div>
+			<h2>Tell us what you see</h2>
+			<p>Each diagram has a comment link that opens a public issue on GitHub. You can also write to <a href="mailto:hello@aenimalabs.com?subject=How%20Kodama%20is%20built">hello@aenimalabs.com</a>.</p>
+			<p>We would most like to hear about risks we missed, and places where a check could be passed by a reply that should have failed. If you have found a way around a guardrail, please send it by email first.</p>
+		</div>
+	</section>
+
+	<p class="colophon">Kodama is an <a href="https://aenimalabs.com">Ænima Labs</a> project, tested with <a href="https://circumstances.aenimalabs.com/">Circumstances</a>. Diagrams drawn with <a href="https://github.com/tt-a1i/archify">archify</a>. This page sets no cookies and loads nothing from other sites.</p>
+</main>
+</body>
+</html>

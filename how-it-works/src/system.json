@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Kodama: apps and infrastructure",
+    "locale": "en",
+    "output": "system.html",
+    "quality_profile": "showcase",
+    "visual_preset": "editorial",
+    "feedback_links": false,
+    "return": { "href": "./", "label": "All diagrams" }
+  },
+  "layout": { "mode": "auto" },
+  "components": [
+    { "id": "listener", "type": "frontend", "icon": "mobile", "label": "Listener app", "sublabel": "Asks about the donor", "detail": "A Flutter app for iOS, macOS and the web. The listener signs in with a passkey, which also says who is holding the device." },
+    { "id": "donor", "type": "frontend", "icon": "mobile", "label": "Donor app", "sublabel": "Tells the story", "detail": "A Flutter app for iOS and the web. An interviewer guides the donor by voice; a self-portrait questionnaire and photo upload sit beside it." },
+    { "id": "livekit", "type": "external", "icon": "sync", "label": "LiveKit Cloud", "sublabel": "WebRTC audio, both ways", "detail": "Carries Opus audio tracks and small event messages between the apps and the agent worker. On a laptop it is a local LiveKit server." },
+    { "id": "api", "type": "backend", "label": "Session API", "sublabel": "REST, passkeys, presences", "detail": "Creates a session row, issues a LiveKit token and publishes the session start. The app waits in the room until the agent worker is ready." },
+    { "id": "nats", "type": "messagebus", "label": "NATS JetStream", "sublabel": "Embedded in the process", "detail": "Carries session starts from the API, finished sessions from the agent worker, and pages to embed. It runs inside the same binary, so there is no message broker to operate." },
+    { "id": "agent", "type": "backend", "icon": "bot", "label": "Agent worker", "sublabel": "One loop per conversation", "detail": "Joins the LiveKit room, decodes audio, runs the voice turn, calls tools and speaks. The reply model and its tools run on Google's Agent Development Kit for Go.", "href": "voice-turn.html" },
+    { "id": "pipeline", "type": "backend", "icon": "brain", "label": "Pipeline worker", "sublabel": "Memorizer and embeddings", "detail": "After a conversation settles, the memorizer turns its transcript into pages, and new pages are embedded for search.", "href": "memory-write.html" },
+    { "id": "sqlite", "type": "database", "label": "SQLite", "sublabel": "Turns, traces, page index", "detail": "Conversation turns, traces and the memorome index: full text, chunk vectors, links and cues. Litestream replicates it to Cloud Storage and restores it at start." },
+    { "id": "files", "type": "database", "icon": "doc", "label": "Memorome files", "sublabel": "Markdown on Cloud Storage", "detail": "The lasting copy of the memory: raw transcripts and compiled Markdown pages, one folder per presence. The SQLite index can be rebuilt from them." },
+    { "id": "models", "type": "external", "icon": "ai", "label": "Model providers", "sublabel": "Speech to text, LLM, voice", "detail": "Every provider sits behind a small Go interface. Hosted runs use OpenAI, Anthropic, Google and ElevenLabs; a laptop can run on Ollama, Whisper and Piper." },
+    { "id": "postgres", "type": "database", "label": "Postgres catalog", "sublabel": "Presences, prompts, settings", "detail": "Presences, named listeners, passkeys, prompt versions, versioned presence settings and evaluation runs." },
+    { "id": "platform", "type": "backend", "icon": "eye", "label": "Operator platform", "sublabel": "Next.js and a Go API", "detail": "Where operators manage presences, prompts and settings, read session traces and start evaluation runs. A command line tool, kdctl, does the same work. Families never see it." },
+    { "id": "evals", "type": "cloud", "icon": "chart", "label": "Circumstances job", "sublabel": "Runs the test packs", "detail": "A Cloud Run job that plays test situations against a throwaway copy of a presence through the same session API.", "href": "evaluation.html" }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "One Go binary on Cloud Run", "wraps": ["api", "nats", "agent", "pipeline", "sqlite"] }
+  ],
+  "connections": [
+    { "id": "listener-audio", "from": "listener", "to": "livekit", "label": "Voice", "variant": "emphasis" },
+    { "id": "donor-audio", "from": "donor", "to": "livekit", "label": "Voice", "variant": "emphasis" },
+    { "id": "room-agent", "from": "livekit", "to": "agent", "label": "Audio tracks", "variant": "emphasis" },
+    { "id": "listener-rest", "from": "listener", "to": "api", "label": "Sign in, start", "variant": "security" },
+    { "id": "donor-rest", "from": "donor", "to": "api", "label": "Sign in, start", "variant": "security" },
+    { "id": "api-start", "from": "api", "to": "nats", "label": "Session start", "variant": "dashed" },
+    { "id": "nats-agent", "from": "nats", "to": "agent", "label": "Start a loop", "variant": "dashed" },
+    { "id": "nats-pipeline", "from": "nats", "to": "pipeline", "label": "Session to compile", "variant": "dashed" },
+    { "id": "agent-models", "from": "agent", "to": "models", "label": "Hear, think, speak", "variant": "emphasis" },
+    { "id": "pipeline-models", "from": "pipeline", "to": "models", "label": "Compile, embed" },
+    { "id": "agent-sqlite", "from": "agent", "to": "sqlite", "label": "Search, save turns" },
+    { "id": "pipeline-files", "from": "pipeline", "to": "files", "label": "Write pages" },
+    { "id": "pipeline-sqlite", "from": "pipeline", "to": "sqlite", "label": "Index pages" },
+    { "id": "api-postgres", "from": "api", "to": "postgres", "label": "Read settings" },
+    { "id": "platform-postgres", "from": "platform", "to": "postgres", "label": "Manage" },
+    { "id": "platform-evals", "from": "platform", "to": "evals", "label": "Start a run", "variant": "dashed" },
+    { "id": "evals-api", "from": "evals", "to": "api", "label": "Test conversations" }
+  ],
+  "cards": [
+    { "dot": "emerald", "title": "One process on purpose", "items": ["API, agent, pipeline, queue and index share one binary, so a laptop runs what the cloud runs.", "It scales to zero when idle and runs as a single instance, because SQLite has one writer."] },
+    { "dot": "violet", "title": "Memory you can read", "items": ["Every page is kept as a Markdown file. SQLite holds the working copy and the index, and both can be rebuilt from the files.", "Pages stay readable without Kodama."] }
+  ]
+}
