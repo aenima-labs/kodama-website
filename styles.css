@@ -463,45 +463,9 @@ section { position: relative; }
 .status-tree { width: 120px; margin: 0 auto 24px; display: block; animation: shimmer 9s ease-in-out infinite; }
 .status-card h3 { font-family: var(--display); font-size: 28px; margin-bottom: 12px; }
 .status-card > p { color: var(--parchment-dim); }
-.status-card .btn { margin: 12px 0 24px; }
-.status-card > .status-slush { font-size: 14px; color: var(--parchment-faint); margin: 0; }
-.status-slush strong { color: var(--gold-pale); font-weight: 600; }
-
-/* Register interest */
-.ri { width: min(520px, calc(100% - 32px)); max-height: calc(100% - 32px); padding: 0; border: 1px solid rgba(201, 162, 78, .3); border-radius: 28px; background: linear-gradient(180deg, #1F2418, #14170F); color: var(--parchment); box-shadow: 0 40px 120px -30px rgba(0, 0, 0, .8); overflow: auto; overscroll-behavior: contain; }
-.ri[open] { animation: ri-in .4s var(--ease); }
-.ri::backdrop { background: rgba(10, 12, 8, .72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
-@keyframes ri-in { from { opacity: 0; transform: translateY(16px) scale(.98); } }
-.ri-form, .ri-done { padding: 40px 40px 34px; }
-.ri-tree { display: block; width: 56px; margin-bottom: 18px; animation: shimmer 9s ease-in-out infinite; }
-.ri h2 { font-family: var(--display); font-size: 28px; letter-spacing: .02em; margin: 0 0 8px; }
-.ri h2:focus { outline: none; }
-.ri-sub, .ri-done > p { color: var(--parchment-dim); margin-bottom: 24px; }
-.ri-close { position: absolute; top: 16px; right: 16px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(244, 237, 224, .06); color: var(--parchment-dim); cursor: pointer; transition: background .2s, color .2s; }
-.ri-close:hover { background: rgba(244, 237, 224, .12); color: var(--parchment); }
-.ri-close i { position: absolute; left: 13px; right: 13px; top: 19.5px; height: 1.5px; background: currentColor; transform: rotate(45deg); }
-.ri-close i + i { transform: rotate(-45deg); }
-.ri-field { display: grid; gap: 8px; margin-bottom: 20px; font-size: 14px; color: var(--parchment-dim); }
-.ri-field small { margin-left: 6px; font-size: 12px; color: var(--parchment-faint); }
-.ri input[type="text"], .ri textarea { width: 100%; padding: 13px 16px; border: 1px solid rgba(244, 237, 224, .18); border-radius: 14px; background: rgba(0, 0, 0, .22); color: var(--parchment); font: 400 16px/1.5 var(--sans); transition: border-color .2s, background .2s; }
-.ri textarea { resize: vertical; min-height: 84px; }
-.ri input[type="text"]:focus, .ri textarea:focus { outline: none; border-color: var(--gold); background: rgba(0, 0, 0, .3); }
-.ri [aria-invalid="true"] { border-color: #C9714E; }
-.ri-error { font-style: normal; font-size: 13px; color: #E0A27F; }
-.ri-as { margin: 0 0 22px; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.ri-as legend { padding: 0; margin-bottom: 10px; font-size: 14px; color: var(--parchment-dim); }
-.ri-as label { position: relative; }
-.ri-as input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.ri-as span { display: block; padding: 9px 14px; border-radius: 999px; border: 1px solid rgba(244, 237, 224, .2); font-size: 14px; color: var(--parchment-dim); transition: border-color .2s, background .2s, color .2s; }
-.ri-as input:checked + span { border-color: var(--gold); background: rgba(201, 162, 78, .16); color: var(--gold-pale); }
-.ri-as input:focus-visible + span { outline: 2px solid var(--gold-pale); outline-offset: 2px; }
-.ri-as label:hover span { border-color: rgba(201, 162, 78, .6); }
-.ri-submit { width: 100%; justify-content: center; }
-.ri-fine { margin: 16px 0 0; font-size: 13px; color: var(--parchment-faint); }
-.ri-fine a { color: var(--gold-pale); text-underline-offset: 3px; }
-.ri-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
-.ri-actions .btn { flex: 1; justify-content: center; }
-html:has(.ri[open]) { overflow: hidden; }
+.status-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 24px 0; }
+.status-card > .status-contact { font-size: 14px; color: var(--parchment-faint); margin: 0; }
+.status-contact a { color: var(--gold-pale); text-underline-offset: 3px; }
 
 /* Footer */
 .footer { background: var(--night); border-top: 1px solid var(--line); padding: 48px 0; font-size: 14px; color: var(--parchment-faint); }
@@ -554,7 +518,6 @@ html:has(.ri[open]) { overflow: hidden; }
 	.status-card { padding: 40px 24px; }
 	.for div { grid-template-columns: 1fr; gap: 4px; }
 	.asks { padding: 24px; }
-	.ri-form, .ri-done { padding: 32px 22px 26px; }
 	.footer-grid { flex-direction: column; align-items: flex-start; }
 }
 /* Touch screens have no hover; don't leave cards lifted after a tap */
