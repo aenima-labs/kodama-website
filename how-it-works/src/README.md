@@ -9,6 +9,6 @@ node how-it-works/src/build.mjs guardrails # one page
 
 You need git, Node 20 or newer, and Chrome. The script fetches [archify](https://github.com/tt-a1i/archify) v3.4.0 (Apache-2.0) at a fixed commit into `~/.cache/kodama-archify`, builds each page, and stops if archify's own checks fail. It then adds the site's title, description and icon.
 
-`index.html` is written by hand. Add a card there when you add a diagram.
+`index.html` is written by hand. When you add a diagram, add a card there and an entry in `sitemap.xml`.
 
 The site is public. Keep secrets, project ids, internal host names, prompt wording and guardrail limits out of these files.

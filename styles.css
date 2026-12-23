@@ -420,6 +420,7 @@ section { position: relative; }
 .journey-n { font-family: var(--display); color: var(--gold); font-size: 14px; letter-spacing: .2em; }
 .journey h3 { font-family: var(--display); font-size: 22px; margin: 10px 0 8px; }
 .journey p { color: var(--parchment-dim); font-size: 15px; }
+.how-more { margin: 64px 0 0; }
 
 /* Grounded */
 .grounded { background: linear-gradient(180deg, var(--forest), var(--forest-deep)); }
